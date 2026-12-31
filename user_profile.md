@@ -1,25 +1,25 @@
-- Communication language: Chinese
-- Code review: prefers逐行加注释 (line-by-line comments) for code analysis
-- Code optimization: expects direct modifications to不合理 (unreasonable) or 需要优化 (needing optimization) code
-- Debugging: prefers simplified logging interfaces (e.g., direct UART write instead of complex formatting)
-- Code naming: variables should have clear, relevant names (e.g., SN-related variables should include 'sn' instead of 'mac')
-- UI design: prefers美观 (aesthetic) and 简洁 (concise) interfaces
-- Code modifications: must preserve original comments; deletions of comments are unacceptable
-- AI interaction: prefers干脆利落 (decisive and efficient) responses without unnecessary铺垫
-- AI workflow: expects immediate action (e.g., code modification followed by compilation) without prompting
-- AI output: prefers direct results with minimal explanation
-- Problem resolution: values accuracy and efficiency to avoid wasting time and积分 (points)
-- Documentation: requires high-quality, clear flowcharts with properly aligned arrows and lines
-- Image quality: demands clear, high-resolution diagrams suitable for formal delivery
-- Design control: prefers to manually adjust diagrams (e.g., SVG files) to ensure quality
-- Bug tracking: prefers not to record duplicate/common-type bugs; merge into existing entries with notes instead
-- Bug tracking: requires bug descriptions to accurately reflect specific data (e.g., scores, text, button names) from provided screenshots
-- Documentation versioning: version numbers must be reflected in filenames (e.g., MS90_PRD_V1.1)
-- Code contribution: prefers to manually commit changes with provided commit lists and descriptions to avoid conflicts
-- Commit organization: when asked for a commit list, subdivide commits by distinct purpose/intent — group changes of different purposes into separate commits (not one big commit), to keep each commit focused and reviewable; if two purposes are intertwined in the same hunk and cannot be cleanly separated, combine them in one commit and clearly state both purposes in the message
-- Protocol documentation: version numbers must be updated whenever new features are added; old versions must be retained, new versions must include an update record table listing changes from the previous version
-- Code naming: all project symbols prefixed with `ob3_` must be renamed to use the `od_` prefix consistently
-- Documentation: requires modification records and functional summaries for project changes, both stored as markdown files
+- 与用户沟通语言为中文
+- 代码审查：偏好逐行加注释的代码分析
+- 代码优化：期望直接修改不合理或需要优化的代码
+- 调试：偏好简化的日志接口（例如直接UART写入而非复杂格式化）
+- 代码命名：变量应使用清晰相关的名称（例如SN相关变量应包含'sn'而非'mac'）
+- UI设计：偏好美观简洁的界面
+- 代码修改：必须保留原有注释，禁止删除注释
+- AI交互：偏好干脆利落的响应，无需不必要的铺垫
+- AI工作流：期望立即执行操作（例如代码修改后直接编译），无需额外提示
+- AI输出：偏好直接给出结果，尽量减少解释
+- 问题解决：重视准确性和效率，避免浪费时间和积分
+- 文档：要求高质量、箭头和线条对齐正确的清晰流程图
+- 图片质量：要求清晰、高分辨率的图表，适合正式交付
+- 设计控制：偏好手动调整图表（例如SVG文件）以确保质量
+- Bug跟踪：偏好不记录重复/常见类型的bug，合并到现有条目并添加备注
+- Bug跟踪：要求bug描述准确反映截图中提供的具体数据（例如分数、文本、按钮名称）
+- 文档版本管理：版本号必须体现在文件名中（例如MS90_PRD_V1.1）
+- 代码贡献：偏好手动提交变更，提供提交清单和说明以避免冲突
+- 提交组织：当被要求提供提交清单时，按不同目的/意图细分提交——将不同目的的变更拆分为独立提交（而非一个大提交），保持每个提交聚焦且可审查；如果两个目的在同一个代码块中交织无法干净拆分，则合并为一个提交并在提交信息中明确说明两个目的
+- 协议文档：每次添加新功能时必须更新版本号；必须保留旧版本，新版本必须包含与前一版本的变更记录表
+- 代码命名：所有以`ob3_`为前缀的项目符号必须统一重命名为使用`od_`前缀
+- 文档：要求项目变更的修改记录和功能摘要，均以markdown文件存储
 - 未来将有多个基于FR801xHA芯片+ML307x（4G Cat.1模组）的类似组合项目，均会沿用当前OB3的OTA流程实现，仅OTA下发URL可能有小幅变化
 - 【富芮坤Freqchip平台SDK硬性约束】co_printf不支持%u格式符（打印为空字符串），所有无符号值打印必须用%d并强转(int)（固件<240KB不会溢出）；已多次踩坑（OTA进度、work/rest秒数打点均因此显示为空），任何Freqchip平台（FR801xHA等）代码写log时严禁出现%u
 - 【源文件编码管理规范（用户实测教训）】历史项目文件可能GBK/UTF-8混杂，Source Insight等工具切换encoding/revert encoding会把GBK中文注释有损转成U+FFFD"锟斤拷"（曾造成proj_main.c大面积乱码+换行被吞代码行粘连）；修改任何文件前先确认其实际编码并严格按原编码读写：GBK文件用PowerShell显式GBK编码的ReadAllText/WriteAllText字符串替换（勿整文件重写），UTF-8文件可正常编辑；AI新建文件统一UTF-8；proj_main.c已于2026-10-18由用户在Source Insight中转存UTF-8显示正常
@@ -29,13 +29,15 @@
 - 固件改动后只需Keil编译，hex/bin更新即交付，无需合成whole.hex，用户自行处理
 - Commit message类型前缀使用约定式规范（fix/feat），其余正文使用中文
 - 所有项目所有打印格式化符一律禁用%u，无符号值必须用%d并强转int，写代码/审查时主动遵守
-- 所有项目只要串口log是打开的，开机必须打印编译时间：LOG_INFO(tag, "build time: %s %s\r\n", __DATE__, __TIME__)；写新工程/审查时主动检查
+- 所有项目只要串口log是打开的，开机必须打印编译时间：LOG_INFO(tag, "build time: %s %s", __DATE__, __TIME__)；写新工程/审查时主动检查
 - 偏好记录 (2026-11-08)
   - 嵌入式/硬件底层代码(Flash/Cache/中断/链接布局等)只信任人工逐条复核; 用户认为部分模型改硬件底层代码能力不足, 重要改动要求反汇编/map级验证。
   - 项目: FR801xHA+ML307x OTA, Keil MDK。
   - 中文MD文档不生成PDF(此前生成中文PDF乱码); 用户用workbuddy自行根据MD更新PDF。
 - 对RFID无源标签的物理工作原理有学习需求，希望结合当前YF108项目的13.56MHz ISO14443A/MIFARE卡场景讲解相关物理机制
-- Commit 流程 (2026-11-11): 每次 git commit 前必须先给用户提交方案（commit 清单/拆分），用户确认后才允许执行提交，禁止直接提交
+- 【Git 提交最高优先级铁律（2026-12-15 用户再次严正强调，多次违反后置顶强化）】
+  1. **严禁擅自执行 `git commit`（以及 `git rebase`/`git reset`/`git merge` 等改写历史的操作）**：必须先给出提交方案（拆分清单 + 中文 commit message），**等用户明确回复确认/“提交”后才允许执行**。即使用户说“整理 commit 清单”“出个固件我测试”“修复这个问题”，也**仅仅代表整理清单/改代码/编译交付**，绝不等于授权 commit！
+  2. **Commit message 语言**：类型前缀用约定式（`fix`/`feat`/`chore`/`perf`/`diag` 等），**正文描述必须使用简体中文**，严禁擅自写成英文（如 `252e3a3` 起的英文提交即为违规）。
 - OTA 触发规则：收到 OTA 指令后固定延迟 8 秒执行，移除随机延迟
 - OTA 日志降噪：下载过程中省略 HTTP 包原始内容打印，仅保留当前包号、升级百分比进度，避免日志冲刷干扰进度观察
 - 【看门狗硬性规则（2026-11-17 用户强调：任何项目都要加，是任何！！）】所有项目的固件都必须启用硬件看门狗，新建工程和接手现有工程时主动检查并接入，禁止等用户提醒；接入要求：超时时间大于系统最长阻塞窗口，且在主循环和所有阻塞式等待（AT等待/下载循环/flash操作等）的轮询路径里喂狗；用宏控制便于调试期关闭
@@ -45,7 +47,43 @@
 - 【代码注释规范（2026-11-19 用户强调）】代码注释只描述函数/变量/宏常量的实际作用和用途，保持专业、可读，供同事阅读；严禁把与用户的对话内容、会话过程、修改缘由的聊天式描述写进注释；如需记录"为何修改/改了什么"，写进提交说明（commit message）或单独的修改记录文档，不放进代码注释
 - UI设计：偏好浅色医疗风，贴合口腔护理品类，要求多套设计方案对比挑选，中文标注清晰无锯齿
 - 硬件测试模式相关修改必须完全不影响量产代码，仅在测试模式下生效，量产模式下所有改动逻辑与原代码完全等价
-## 协作偏好（2026-11-18）
-- 只有用户明确说'提交/commit'时才执行 git commit；交付类文档（给同事参考的清单等）默认只生成文件，不主动入库
-- push 一律用户自己处理，助手只 commit 不 push
-- Keil 编译: C:\Keil_v5\UV4\UV4.exe -b <uvproj> -j0 -o <log>，验证标准 0 Error 0 Warning（双配置）
+- 协作偏好（2026-11-18）
+  - 只有用户明确说'提交/commit'时才执行 git commit；交付类文档（给同事参考的清单等）默认只生成文件，不主动入库
+  - push 一律用户自己处理，助手只 commit 不 push
+  - Keil 编译: C:\Keil_v5\UV4\UV4.exe -b <uvproj> -j0 -o <log>，验证标准 0 Error 0 Warning（双配置）
+- 运行记录存储间隔偏好：不接受1小时一次的运行记录存储，要求改为1分钟或5分钟一次，提高运行数据记录的时效性
+- 明确表示非常喜欢每次编译固件同时生成日志版和NH3版双版本的交付方式
+- 看门狗初始化必须放在main函数最靠前的位置，确保任何后续初始化流程卡死都能被看门狗复位，不存在看门狗未初始化就死机的窗口
+- 明确指出KIMI对图片的理解能力不足，需要切换打破MiMo模型来处理图片相关的调试场景
+- 明确要求当前YF08项目的按键操作、灯显示、马达表现必须与参考工程FT60E211A保持几乎完全一致的操作逻辑和效果
+- 明确要求Android debug APK文件名必须使用YF08_Tool_YYMMDDhhmm.apk格式，便于安装时分辨版本
+- 交付物必须附可点击链接（computer:/// 绝对路径）：每次生成 APK / bin 等固件或安装包后，直接在回复里给出链接，用户不想自己翻目录找文件（2026-11-23 用户明确提出）
+- UI设计：偏好APP支持跟随系统深色/浅色模式自动切换，无需固定单一主题风格
+- 芯片为FR2012A-U，512KB Flash，必须规划双区OTA，固件A/B区按168KB预留，所有地址划分必须4K字节对齐，非易失性数据区预留至少100KB空间
+- 明确要求YF08项目的APP必须使用原版图标，不得替换为新图标
+- OTA版本对比统一使用固件文件名的YYMMDDhhmm时间戳格式作为唯一版本标识，全链路（固件、云端version.json、APP端）保持一致口径
+- 电池电量判定必须保留开机快速获取逻辑，开机时连续采样7次取中位数，避免开机后电量长时间显示为0
+- Keil增量编译会导致仅修改部分文件时，包含编译时间戳的proj_main.c不被重编，造成固件文件名与实际编译时间戳不一致，因此必须在Keil工程的Before Build步骤添加强制重编proj_main.c的脚本，确保每次构建版本戳与文件名完全匹配
+- 明确要求生成全工程级别的详细技术文档，覆盖从上电开机全流程、调用关系、业务逻辑、默认参数、Flash分区、4G/OTA完整AT指令流程、各外设初始化与同步机制、薄弱环节与测试重点，要求逐行级细节无遗漏
+- 调试偏好：使用WCH-Link的SDI虚拟串口打印log进行调试，无需额外接线，要求SDI打印默认开启且不影响原有调试链路
+- 每包数据尽量控制在512Byte以内，参考OB3的实现方式
+- 明确要求泵驱动输出为纯60Hz方波，禁止使用载波合成，IN1高时IN2低，IN1低时IN2高，物理上保证零同高、零同低，彻底消除刹车窗口
+- 明确要求泵驱动启动初始状态必须为双低（IN1=0、IN2=0），避免启动过程中卡死导致泵两端持续直流输出的安全风险
+- 桌面工具显示偏好：计数显示为纯数字，禁止使用千位逗号分隔符
+- 明确要求记忆设备MAC映射：FF:FF:FF:81:10:19为fall设备，FF:FF:FF:85:03:26为radar/presence设备，8A:2F:06:81:10:19为presence雷达3.14.0试点机
+- 新增MAC映射：FF:FF:FF:81:10:1B为新改的presence测试设备
+- 要求给测试同事的功能测试点必须尽可能详细，便于测试人员直接执行无需额外补充
+- 明确要求输出内容直观，禁止将内容整理到md文档中，避免不直观的呈现形式
+- 明确要求所有跨模块、跨功能的管理功能（包括固件OTA、设备管理、交互日志、下载记录等）都必须按项目维度进行分类管理，实现不同项目的数据隔离与筛选
+- 功耗优化目标：工作态功耗降到2mA多即可接受，无需追求更低功耗导致功能异常
+- 明确表示对反复试错式的调试效率不满，要求修复必须有确定性证据支撑，避免无意义的重复测试浪费时间
+- 明确要求优先保留当前M200_U_lowpower分支已验证的ADC采样方案，不移植同事M200分支的adc_channel状态机方案，避免引入未经验证的回归风险
+- 明确表示Debug版本开启BLE日志后连接蓝牙会出现二三十秒死机的历史问题，该问题与本次电量采样补丁无关，无需在本次修改中额外修复，验证低电功能优先使用Release版本即可
+- 明确强调不带U的M200项目与带U项目原理图不同，严禁修改同事已定义的GPIO引脚配置，仅可调整低功耗相关的运行逻辑，且必须确保低功耗修改不影响原有功能的正常运行
+- 明确要求测试用例文档中所有参数、阈值、分段规则必须以代码为准，若代码与流程图存在冲突，一律按代码执行，后续需将所有代码与流程图的差异更新到测试功能列表文档中
+- 文档更新规则：文档内的老数据更新必须以客户提出的要求为准，文档中涉及功耗测试的内容必须用红字标注“待更新”
+- 明确要求对于偶发的固件死机类问题，在没有十足把握的情况下仅做代码审查，禁止擅自修改代码
+- 明确指定OB3固件命名规范：OB3_<FW版本号>-HW-V90-双IN方波-<修复内容>.bin，版本号为编译时间戳，修复内容为本次改动简述
+- 明确要求所有提交必须提交到`time-align-test`分支，严禁提交到master分支
+- 明确要求关机态长按开机偶发无响应问题的修复必须基于确定性日志证据，禁止无依据的试错式修改
+- 明确要求M200项目关机后的行为必须严格对齐2026年8月同事已量产10K的不带U版本代码，禁止引入复杂改动导致稳定性下降
